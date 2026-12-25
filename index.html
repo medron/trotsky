@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Projets Trotsky" />
+  <title>Projets — Trotsky</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #555555;
+      --border: #111111;
+      --soft: #f4f4f4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px 12px 28px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      max-width: 680px;
+      margin-inline: auto;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 1.15rem; margin: 0; letter-spacing: 0.02em; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    button.primary {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    button.danger {
+      font-size: 0.78rem;
+      padding: 5px 9px;
+    }
+    .panel {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: var(--soft);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .panel-title { font-weight: 800; font-size: 1.05rem; }
+    .panel-meta { font-size: 0.8rem; color: var(--muted); }
+    .panel-bonus {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin: 6px 0 10px;
+      line-height: 1.35;
+    }
+    .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .axis-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 4px 2px 6px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .card {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 6px;
+      background: var(--bg);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 84px;
+      position: relative;
+    }
+    .card.active {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .card.selected {
+      outline: 3px solid var(--fg);
+      outline-offset: 1px;
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .card-name {
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 6px;
+      word-break: break-word;
+    }
+    .card-tag {
+      font-size: 0.65rem;
+      opacity: 0.8;
+      margin-top: 4px;
+    }
+    .active-box {
+      margin-top: 14px;
+      border-top: 1.5px solid var(--border);
+      padding-top: 10px;
+    }
+    .active-box h2 { font-size: 0.95rem; margin: 0 0 6px; }
+    .active-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 6px;
+    }
+    .active-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Projets — Boussole</h1>
+      <div class="sub">Tap = bonus · Valider = actif · Vote réduit le coût de 1/pt</div>
+    </div>
+    <button class="danger" id="resetBtn" type="button">Réinitialiser</button>
+  </header>
+
+  <section class="panel" id="detailPanel" aria-live="polite">
+    <div class="panel-head">
+      <span class="panel-title" id="dTitle">Choisis un projet</span>
+      <span class="panel-meta" id="dMeta">Coût —</span>
+    </div>
+    <div class="panel-bonus" id="dBonus">Appuie sur une carte A–P pour afficher son bonus.</div>
+    <div class="panel-actions">
+      <button class="primary" id="toggleBtn" type="button" disabled>Valider l'achat</button>
+      <span class="sub" id="dStatus" style="align-self:center;"></span>
+    </div>
+  </section>
+
+  <div class="axis-row">
+    <span>← Gauche</span>
+    <span>Liberté ↑</span>
+    <span>Droite →</span>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="axis-row" style="margin-top:6px;">
+    <span></span>
+    <span>Autorité ↓</span>
+    <span></span>
+  </div>
+
+  <section class="active-box">
+    <h2>Projets actifs (<span id="activeCount">0</span>/16)</h2>
+    <ul class="active-list" id="activeList"></ul>
+  </section>
+
+  <p class="hint">
+    <strong>Installer sur mobile :</strong> héberge ce fichier (ex. GitHub Pages, Netlify Drop ou serveur local) puis ouvre-le dans Safari/Chrome et fais <em>Ajouter à l'écran d'accueil</em>. En ouverture directe de fichier local (<code>file://</code>), la sauvegarde reste active dans le navigateur.
+  </p>
+
+  <script>
+    const PROJECTS = [
+      { id: "A", name: "Anarchisme", cost: 10, zone: "Liberté / Gauche", bonus: "Chaque tour : mélangez deck + défausse, Surcharge +2." },
+      { id: "B", name: "Émancipation", cost: 7, zone: "Liberté / Gauche", bonus: "Épure automatiquement les cartes Niv. 0 jouées." },
+      { id: "C", name: "Individualisme", cost: 7, zone: "Liberté / Droite", bonus: "Effet permanent de bordure (Liberté / Droite)." },
+      { id: "D", name: "Libertarien", cost: 10, zone: "Liberté / Droite", bonus: "Vote infini sur le tour." },
+      { id: "E", name: "Socialisme", cost: 7, zone: "Centre / Gauche", bonus: "Chaque tour : réduit tous les coûts de 1." },
+      { id: "F", name: "Solidarité", cost: 5, zone: "Centre", bonus: "Tour suivant : Surcharge +1." },
+      { id: "G", name: "Mérite", cost: 5, zone: "Centre", bonus: "Tour suivant : Innovation +1." },
+      { id: "H", name: "Entreprise", cost: 7, zone: "Centre / Droite", bonus: "Effet permanent de bordure (Droite)." },
+      { id: "I", name: "Intérêt général", cost: 7, zone: "Centre / Gauche", bonus: "Achat infini." },
+      { id: "J", name: "Égalité", cost: 5, zone: "Centre", bonus: "Tour suivant : Standardisation +1." },
+      { id: "K", name: "Conservation", cost: 5, zone: "Centre", bonus: "Tour suivant : Purge +1." },
+      { id: "L", name: "Théocratie", cost: 7, zone: "Centre / Droite", bonus: "Effet permanent de bordure (Autorité / Droite)." },
+      { id: "M", name: "Dictature prolétarienne", cost: 10, zone: "Autorité / Gauche", bonus: "Tour suivant : Purge +6." },
+      { id: "N", name: "Bureaucratie", cost: 7, zone: "Autorité / Gauche", bonus: "Effet permanent de bordure (Autorité)." },
+      { id: "O", name: "Loyauté", cost: 7, zone: "Autorité / Droite", bonus: "Effet permanent de bordure (Autorité)." },
+      { id: "P", name: "Patriotisme", cost: 10, zone: "Autorité / Droite", bonus: "Chaque tour : Surcharge +3." }
+    ];
+
+    const STORAGE_KEY = "trotsky_projets_actifs_v1";
+    let activeIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let selectedId = PROJECTS[0].id;
+
+    const gridEl = document.getElementById("grid");
+    const dTitle = document.getElementById("dTitle");
+    const dMeta = document.getElementById("dMeta");
+    const dBonus = document.getElementById("dBonus");
+    const dStatus = document.getElementById("dStatus");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const activeList = document.getElementById("activeList");
+    const activeCount = document.getElementById("activeCount");
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...activeIds]));
+    }
+
+    function render() {
+      gridEl.innerHTML = "";
+      for (const p of PROJECTS) {
+        const isActive = activeIds.has(p.id);
+        const isSelected = p.id === selectedId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `card${isActive ? " active" : ""}${isSelected ? " selected" : ""}`;
+        btn.innerHTML = `
+          <div class="card-top"><span>${p.id}</span><span>${p.cost}</span></div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-tag">${isActive ? "ACTIF" : p.zone.split(" / ")[0]}</div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedId = p.id;
+          render();
+        });
+        gridEl.appendChild(btn);
+      }
+
+      const cur = PROJECTS.find(p => p.id === selectedId) || PROJECTS[0];
+      const isActive = activeIds.has(cur.id);
+      dTitle.textContent = `${cur.id} — ${cur.name}`;
+      dMeta.textContent = `Coût ${cur.cost} · ${cur.zone}`;
+      dBonus.textContent = cur.bonus;
+      toggleBtn.disabled = false;
+      toggleBtn.textContent = isActive ? "Retirer l'achat" : "Valider l'achat";
+      dStatus.textContent = isActive ? "Projet actif dans la partie" : "Disponible";
+
+      const actives = PROJECTS.filter(p => activeIds.has(p.id));
+      activeCount.textContent = actives.length;
+      activeList.innerHTML = actives.length
+        ? actives.map(p => `<li class="active-item"><strong>${p.id} · ${p.name}</strong> — ${p.bonus}</li>`).join("")
+        : `<li class="active-item" style="color:var(--muted);">Aucun projet validé pour l'instant.</li>`;
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (activeIds.has(selectedId)) activeIds.delete(selectedId);
+      else activeIds.add(selectedId);
+      save();
+      render();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      activeIds.clear();
+      save();
+      render();
+    });
+
+    // Manifest minimal en mémoire (utile si hébergé en HTTPS)
+    try {
+      const manifest = {
+        name: "Projets Trotsky",
+        short_name: "Trotsky",
+        display: "standalone",
+        background_color: "#ffffff",
+        theme_color: "#ffffff"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (_) {}
+
+    render();
+  </script>
+</body>
+</html>
