@@ -230,36 +230,36 @@
       </div>
       <ul class="def-list">
         <li><strong>Achat :</strong> ajoute +1 carte achetable ce tour au marché.</li>
-        <li><strong>Innovation :</strong> révèle des cartes supplémentaires du Deck Marché (élargit l'offre et accélère le timer).</li>
-        <li><strong>Surcharge :</strong> pioche des cartes supplémentaires du Deck Société (plafond total de 6 cartes jouées/tour).</li>
+        <li><strong>Innovation :</strong> révèle des cartes supplémentaires du Deck Marché.</li>
+        <li><strong>Surcharge :</strong> pioche des cartes supplémentaires du Deck Société.</li>
         <li><strong>Standardisation :</strong> copie la capacité d'une autre carte présente en main ce tour.</li>
-        <li><strong>Purge :</strong> écarte définitivement des cartes de la main ou de la défausse (pour épurer le deck).</li>
-        <li><strong>Vote :</strong> réorganise la défausse (programmation sans mélange) et réduit de 1 le coût d'un Projet ce tour-ci par point de Vote utilisé.</li>
+        <li><strong>Purge :</strong> écarte définitivement des cartes de la main ou de la défausse.</li>
+        <li><strong>Vote :</strong> réorganise la défausse (et réduit le coût des Projets selon vos règles).</li>
       </ul>
     </div>
   </div>
 
   <script>
     const PROJECTS = [
-      { id: "A", name: "Anarchisme", cost: 10, bonus: "Chaque tour : mélangez deck + défausse, Surcharge +2." },
-      { id: "B", name: "Émancipation", cost: 7, bonus: "Épure automatiquement les cartes Niv. 0 jouées." },
-      { id: "C", name: "Individualisme", cost: 7, bonus: "Effet permanent de bordure (Liberté / Droite)." },
-      { id: "D", name: "Libertarien", cost: 10, bonus: "Vote infini sur le tour." },
-      { id: "E", name: "Socialisme", cost: 7, bonus: "Chaque tour : réduit tous les coûts de 1." },
-      { id: "F", name: "Solidarité", cost: 5, bonus: "Tour suivant : Surcharge +1." },
-      { id: "G", name: "Mérite", cost: 5, bonus: "Tour suivant : Innovation +1." },
-      { id: "H", name: "Entreprise", cost: 7, bonus: "Effet permanent de bordure (Droite)." },
-      { id: "I", name: "Intérêt général", cost: 7, bonus: "Achat infini." },
-      { id: "J", name: "Égalité", cost: 5, bonus: "Tour suivant : Standardisation +1." },
-      { id: "K", name: "Conservation", cost: 5, bonus: "Tour suivant : Purge +1." },
-      { id: "L", name: "Théocratie", cost: 7, bonus: "Effet permanent de bordure (Autorité / Droite)." },
-      { id: "M", name: "Dictature prolétarienne", cost: 10, bonus: "Tour suivant : Purge +6." },
-      { id: "N", name: "Bureaucratie", cost: 7, bonus: "Effet permanent de bordure (Autorité)." },
-      { id: "O", name: "Loyauté", cost: 7, bonus: "Effet permanent de bordure (Autorité)." },
-      { id: "P", name: "Patriotisme", cost: 10, bonus: "Chaque tour : Surcharge +3." }
+      { id: "A", name: "Anarchisme", cost: 10, bonus: "Mélanger deck et défausse à la fin de chaque tour et Surcharge +2 (piocher 2 cartes du paquet société)." },
+      { id: "B", name: "Émancipation", cost: 7, bonus: "À chaque fois que vous piochez une carte de niveau 0, écartez-la." },
+      { id: "C", name: "Individualisme", cost: 7, bonus: "Gardez la prochaine carte achetée de côté pour votre prochain tour." },
+      { id: "D", name: "Libertarien", cost: 10, bonus: "Vote ∞ : réorganiser toutes les cartes de la défausse ce tour-ci." },
+      { id: "E", name: "Socialisme", cost: 7, bonus: "Baisse du coût d'achat de 1 chaque tour." },
+      { id: "F", name: "Solidarité", cost: 5, bonus: "Surcharge +1 : piocher 1 carte du paquet société au prochain tour." },
+      { id: "G", name: "Mérite", cost: 5, bonus: "Innovation +1 : piocher 1 carte du paquet marché au prochain tour." },
+      { id: "H", name: "Entreprise", cost: 7, bonus: "Effet à vérifier sur la planche (absent de l'extraction PDF)." },
+      { id: "I", name: "Intérêt général", cost: 7, bonus: "Achat ∞ : possibilité d'acheter toutes les cartes chaque tour." },
+      { id: "J", name: "Égalité", cost: 5, bonus: "Standardisation : copier une capacité d'une autre carte en main au prochain tour." },
+      { id: "K", name: "Conservation", cost: 5, bonus: "Purge +1 : écarter 1 carte de sa main ou de la défausse au prochain tour." },
+      { id: "L", name: "Théocratie", cost: 7, bonus: "Surcharge +1 ou Purge +1 : piocher 1 carte société ou écarter 1 carte main/défausse." },
+      { id: "M", name: "Dictature prolétarienne", cost: 10, bonus: "Purge +6 : écarter 6 cartes de sa main ou de la défausse au prochain tour." },
+      { id: "N", name: "Bureaucratie", cost: 7, bonus: "Standardisation permanente : copier l'effet d'une carte chaque tour." },
+      { id: "O", name: "Loyauté", cost: 7, bonus: "Vote +2 : réorganiser 2 cartes de la défausse chaque tour." },
+      { id: "P", name: "Patriotisme", cost: 10, bonus: "Surcharge +3 : piocher 3 cartes du paquet société chaque tour." }
     ];
 
-    const STORAGE_KEY = "trotsky_projets_actifs_v1";
+    const STORAGE_KEY = "trotsky_projets_actifs_v3";
     let activeIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
     let selectedId = PROJECTS[0].id;
 
