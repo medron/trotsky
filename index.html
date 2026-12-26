@@ -28,14 +28,10 @@
     header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
-      border-bottom: 2px solid var(--border);
-      padding-bottom: 8px;
       margin-bottom: 10px;
     }
-    h1 { font-size: 1.15rem; margin: 0; letter-spacing: 0.02em; }
-    .sub { font-size: 0.78rem; color: var(--muted); }
     button {
       font: inherit;
       cursor: pointer;
@@ -54,6 +50,20 @@
     button.danger {
       font-size: 0.78rem;
       padding: 5px 9px;
+    }
+    button.info-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .panel {
       border: 1.5px solid var(--border);
@@ -78,16 +88,6 @@
       line-height: 1.35;
     }
     .panel-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    .axis-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin: 4px 2px 6px;
-      font-weight: 700;
-    }
     .grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -150,20 +150,56 @@
       padding: 8px 10px;
       font-size: 0.86rem;
     }
-    .hint {
-      margin-top: 14px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      line-height: 1.4;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      max-width: 480px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 14px 16px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1rem; }
+    .def-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+      font-size: 0.88rem;
+      line-height: 1.35;
+    }
+    .def-list li {
+      border-bottom: 1px solid #dddddd;
+      padding-bottom: 6px;
+    }
+    .def-list li:last-child { border-bottom: none; padding-bottom: 0; }
   </style>
 </head>
 <body>
   <header>
-    <div>
-      <h1>Projets — Boussole</h1>
-      <div class="sub">Tap = bonus · Valider = actif · Vote réduit le coût de 1/pt</div>
-    </div>
+    <button class="info-btn" id="infoBtn" type="button" aria-label="Définition des effets" title="Définition des effets">i</button>
     <button class="danger" id="resetBtn" type="button">Réinitialiser</button>
   </header>
 
@@ -175,51 +211,52 @@
     <div class="panel-bonus" id="dBonus">Appuie sur une carte A–P pour afficher son bonus.</div>
     <div class="panel-actions">
       <button class="primary" id="toggleBtn" type="button" disabled>Valider l'achat</button>
-      <span class="sub" id="dStatus" style="align-self:center;"></span>
+      <span class="panel-meta" id="dStatus" style="align-self:center;"></span>
     </div>
   </section>
 
-  <div class="axis-row">
-    <span>← Gauche</span>
-    <span>Liberté ↑</span>
-    <span>Droite →</span>
-  </div>
-
   <main class="grid" id="grid"></main>
-
-  <div class="axis-row" style="margin-top:6px;">
-    <span></span>
-    <span>Autorité ↓</span>
-    <span></span>
-  </div>
 
   <section class="active-box">
     <h2>Projets actifs (<span id="activeCount">0</span>/16)</h2>
     <ul class="active-list" id="activeList"></ul>
   </section>
 
-  <p class="hint">
-    <strong>Installer sur mobile :</strong> héberge ce fichier (ex. GitHub Pages, Netlify Drop ou serveur local) puis ouvre-le dans Safari/Chrome et fais <em>Ajouter à l'écran d'accueil</em>. En ouverture directe de fichier local (<code>file://</code>), la sauvegarde reste active dans le navigateur.
-  </p>
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="infoTitle">Définition des effets</h2>
+        <button id="closeInfoBtn" type="button">Fermer</button>
+      </div>
+      <ul class="def-list">
+        <li><strong>Achat :</strong> ajoute +1 carte achetable ce tour au marché.</li>
+        <li><strong>Innovation :</strong> révèle des cartes supplémentaires du Deck Marché (élargit l'offre et accélère le timer).</li>
+        <li><strong>Surcharge :</strong> pioche des cartes supplémentaires du Deck Société (plafond total de 6 cartes jouées/tour).</li>
+        <li><strong>Standardisation :</strong> copie la capacité d'une autre carte présente en main ce tour.</li>
+        <li><strong>Purge :</strong> écarte définitivement des cartes de la main ou de la défausse (pour épurer le deck).</li>
+        <li><strong>Vote :</strong> réorganise la défausse (programmation sans mélange) et réduit de 1 le coût d'un Projet ce tour-ci par point de Vote utilisé.</li>
+      </ul>
+    </div>
+  </div>
 
   <script>
     const PROJECTS = [
-      { id: "A", name: "Anarchisme", cost: 10, zone: "Liberté / Gauche", bonus: "Chaque tour : mélangez deck + défausse, Surcharge +2." },
-      { id: "B", name: "Émancipation", cost: 7, zone: "Liberté / Gauche", bonus: "Épure automatiquement les cartes Niv. 0 jouées." },
-      { id: "C", name: "Individualisme", cost: 7, zone: "Liberté / Droite", bonus: "Effet permanent de bordure (Liberté / Droite)." },
-      { id: "D", name: "Libertarien", cost: 10, zone: "Liberté / Droite", bonus: "Vote infini sur le tour." },
-      { id: "E", name: "Socialisme", cost: 7, zone: "Centre / Gauche", bonus: "Chaque tour : réduit tous les coûts de 1." },
-      { id: "F", name: "Solidarité", cost: 5, zone: "Centre", bonus: "Tour suivant : Surcharge +1." },
-      { id: "G", name: "Mérite", cost: 5, zone: "Centre", bonus: "Tour suivant : Innovation +1." },
-      { id: "H", name: "Entreprise", cost: 7, zone: "Centre / Droite", bonus: "Effet permanent de bordure (Droite)." },
-      { id: "I", name: "Intérêt général", cost: 7, zone: "Centre / Gauche", bonus: "Achat infini." },
-      { id: "J", name: "Égalité", cost: 5, zone: "Centre", bonus: "Tour suivant : Standardisation +1." },
-      { id: "K", name: "Conservation", cost: 5, zone: "Centre", bonus: "Tour suivant : Purge +1." },
-      { id: "L", name: "Théocratie", cost: 7, zone: "Centre / Droite", bonus: "Effet permanent de bordure (Autorité / Droite)." },
-      { id: "M", name: "Dictature prolétarienne", cost: 10, zone: "Autorité / Gauche", bonus: "Tour suivant : Purge +6." },
-      { id: "N", name: "Bureaucratie", cost: 7, zone: "Autorité / Gauche", bonus: "Effet permanent de bordure (Autorité)." },
-      { id: "O", name: "Loyauté", cost: 7, zone: "Autorité / Droite", bonus: "Effet permanent de bordure (Autorité)." },
-      { id: "P", name: "Patriotisme", cost: 10, zone: "Autorité / Droite", bonus: "Chaque tour : Surcharge +3." }
+      { id: "A", name: "Anarchisme", cost: 10, bonus: "Chaque tour : mélangez deck + défausse, Surcharge +2." },
+      { id: "B", name: "Émancipation", cost: 7, bonus: "Épure automatiquement les cartes Niv. 0 jouées." },
+      { id: "C", name: "Individualisme", cost: 7, bonus: "Effet permanent de bordure (Liberté / Droite)." },
+      { id: "D", name: "Libertarien", cost: 10, bonus: "Vote infini sur le tour." },
+      { id: "E", name: "Socialisme", cost: 7, bonus: "Chaque tour : réduit tous les coûts de 1." },
+      { id: "F", name: "Solidarité", cost: 5, bonus: "Tour suivant : Surcharge +1." },
+      { id: "G", name: "Mérite", cost: 5, bonus: "Tour suivant : Innovation +1." },
+      { id: "H", name: "Entreprise", cost: 7, bonus: "Effet permanent de bordure (Droite)." },
+      { id: "I", name: "Intérêt général", cost: 7, bonus: "Achat infini." },
+      { id: "J", name: "Égalité", cost: 5, bonus: "Tour suivant : Standardisation +1." },
+      { id: "K", name: "Conservation", cost: 5, bonus: "Tour suivant : Purge +1." },
+      { id: "L", name: "Théocratie", cost: 7, bonus: "Effet permanent de bordure (Autorité / Droite)." },
+      { id: "M", name: "Dictature prolétarienne", cost: 10, bonus: "Tour suivant : Purge +6." },
+      { id: "N", name: "Bureaucratie", cost: 7, bonus: "Effet permanent de bordure (Autorité)." },
+      { id: "O", name: "Loyauté", cost: 7, bonus: "Effet permanent de bordure (Autorité)." },
+      { id: "P", name: "Patriotisme", cost: 10, bonus: "Chaque tour : Surcharge +3." }
     ];
 
     const STORAGE_KEY = "trotsky_projets_actifs_v1";
@@ -234,6 +271,7 @@
     const toggleBtn = document.getElementById("toggleBtn");
     const activeList = document.getElementById("activeList");
     const activeCount = document.getElementById("activeCount");
+    const infoModal = document.getElementById("infoModal");
 
     function save() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify([...activeIds]));
@@ -250,7 +288,7 @@
         btn.innerHTML = `
           <div class="card-top"><span>${p.id}</span><span>${p.cost}</span></div>
           <div class="card-name">${p.name}</div>
-          <div class="card-tag">${isActive ? "ACTIF" : p.zone.split(" / ")[0]}</div>
+          <div class="card-tag">${isActive ? "ACTIF" : ""}</div>
         `;
         btn.addEventListener("click", () => {
           selectedId = p.id;
@@ -261,17 +299,17 @@
 
       const cur = PROJECTS.find(p => p.id === selectedId) || PROJECTS[0];
       const isActive = activeIds.has(cur.id);
-      dTitle.textContent = `${cur.id} — ${cur.name}`;
-      dMeta.textContent = `Coût ${cur.cost} · ${cur.zone}`;
+      dTitle.textContent = `${cur.id} ${cur.name}`;
+      dMeta.textContent = `Coût ${cur.cost}`;
       dBonus.textContent = cur.bonus;
       toggleBtn.disabled = false;
       toggleBtn.textContent = isActive ? "Retirer l'achat" : "Valider l'achat";
-      dStatus.textContent = isActive ? "Projet actif dans la partie" : "Disponible";
+      dStatus.textContent = isActive ? "Projet actif" : "Disponible";
 
       const actives = PROJECTS.filter(p => activeIds.has(p.id));
       activeCount.textContent = actives.length;
       activeList.innerHTML = actives.length
-        ? actives.map(p => `<li class="active-item"><strong>${p.id} · ${p.name}</strong> — ${p.bonus}</li>`).join("")
+        ? actives.map(p => `<li class="active-item"><strong>${p.id} ${p.name}</strong> — ${p.bonus}</li>`).join("")
         : `<li class="active-item" style="color:var(--muted);">Aucun projet validé pour l'instant.</li>`;
     }
 
@@ -288,7 +326,18 @@
       render();
     });
 
-    // Manifest minimal en mémoire (utile si hébergé en HTTPS)
+    document.getElementById("infoBtn").addEventListener("click", () => {
+      infoModal.classList.add("open");
+    });
+
+    document.getElementById("closeInfoBtn").addEventListener("click", () => {
+      infoModal.classList.remove("open");
+    });
+
+    infoModal.addEventListener("click", (e) => {
+      if (e.target === infoModal) infoModal.classList.remove("open");
+    });
+
     try {
       const manifest = {
         name: "Projets Trotsky",
